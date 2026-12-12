@@ -487,7 +487,7 @@ def grid_scene(t):
     if oa > 0:
         sc = lerp(1.06, 1.0, e_out_cubic(oa_in))
         put(fr, gold(text_layer("CONDIÇÃO ESPECIAL", "sans_m", 24, GOLD, 9.0)), 540, 807, oa)
-        big = text_layer("10% OFF", "sans_l", 176, WHITE)
+        big = text_layer("5% OFF", "sans_l", 176, WHITE)
         put(fr, big, 540, 1003, oa, scale=sc)
         a2 = e_out_cubic(seg(t, 10.18, 10.56)) * (1 - e_sine(seg(t, 11.80, 11.96)))
         line = text_layer("na compra de 2 ou mais relógios", "sans_r", 44, WHITE)

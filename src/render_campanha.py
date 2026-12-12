@@ -294,7 +294,7 @@ def overlays(img, t):
         ap = e_out_cubic(a2) * (1 - out)
         if ap > 0:
             g1 = text_layer("GANHE ", "sans_sb", 84, WHITE)
-            pc = gold(text_layer("10%", "sans_sb", 84, GOLD))
+            pc = gold(text_layer("5%", "sans_sb", 84, GOLD))
             g2 = text_layer(" OFF", "sans_sb", 84, WHITE)
             bbs = [l[0].getchannel("A").getbbox() for l in (g1, pc, g2)]
             sp = 22

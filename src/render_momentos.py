@@ -311,7 +311,7 @@ def overlays(img, t):
         a2 = seg(t, 14.35, 14.7)
         if a2 > 0:
             g = e_out_cubic(a2) * out
-            pc = text_layer("10% OFF", "serif", 170, INK)
+            pc = text_layer("5% OFF", "serif", 170, INK)
             put(img, pc, 540, 1232, g, scale=lerp(1.18, 1.0, e_out_cubic(a2)))
             ul = e_out_cubic(seg(t, 14.6, 14.95)) * out
             if ul > 0:

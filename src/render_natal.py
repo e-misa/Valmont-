@@ -476,7 +476,7 @@ def grid_scene(t):
         put(img, text_layer("Um para presentear.", "serif_it", 74, IVORY), 540, 742 + 14 * (1 - o1), o1)
         put(img, gold(text_layer("Outro para você.", "serif_it", 74, GOLD)), 540, 826 + 14 * (1 - o2), o2)
         if o3 > 0:
-            put(img, text_layer("10% OFF", "sans_l", 176, IVORY), 540, 1032, e_out_cubic(o3) * fo,
+            put(img, text_layer("5% OFF", "sans_l", 176, IVORY), 540, 1032, e_out_cubic(o3) * fo,
                 scale=lerp(1.06, 1.0, e_out_cubic(o3)))
         if o4 > 0:
             d = ImageDraw.Draw(img)

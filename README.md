@@ -46,7 +46,7 @@ das fotos originais de estúdio (`assets/fotos/`), só com movimento de câmera
 | 0–2 s | Close do **Black** já no primeiro quadro. Câmera aproxima devagar e um painel preto desce com a frase | *A elegância está nos detalhes.* |
 | 2–7 s | Os quatro modelos, alternando frontal e macro: Silver (frontal → macro), Gold (macro → frontal), Rosé (frontal → macro), Black (macro → frontal). Cortes no tempo e deslizes laterais nas trocas de modelo | Gênese · Silver / Gold / Rosé / Black (01–04) |
 | 7–10 s | O Black recua para uma grade 2×2 e os outros três modelos entram. Uma faixa preta abre no centro com o preço | COLEÇÃO GÊNESE · **R$ 180,00** |
-| 10–12 s | A faixa cresce e mostra a condição especial | CONDIÇÃO ESPECIAL · **10% OFF** · na compra de 2 ou mais relógios |
+| 10–12 s | A faixa cresce e mostra a condição especial | CONDIÇÃO ESPECIAL · **5% OFF** · na compra de 2 ou mais relógios |
 | 12–15 s | Assinatura: logotipo dourado, frase, chamada e botão, com os 4 relógios visíveis | VALMONT · *A simplicidade é a base da elegância.* · Escolha o seu. · **COMPRE AGORA** |
 
 Todo o texto comercial fica na área segura central (entre y = 270 e y = 1250 px),
@@ -70,7 +70,7 @@ a fita na emenda, para que dois modelos nunca apareçam misturados no mesmo quad
 | 2–6 s | Os quatro modelos sobre fundo marfim com luzes de Natal, trocados por fita dourada a cada tempo | Clássico · Silver / Sofisticado · Gold / Delicado · Rosé / Marcante · Black |
 | 6–8 s | Foto real das quatro peças nas caixas VALMONT | O PRESENTE PERFEITO · *Na caixa VALMONT, pronto para presentear.* |
 | 8–10 s | Os quatro modelos em cartões, "embrulhados" por fitas douradas, com o preço na fita | COLEÇÃO GÊNESE · **R$ 180,00** |
-| 10–12,5 s | As fitas saem e o painel bordô abre com a oferta | *Um para presentear. Outro para você.* · **10% OFF** · na compra de 2 ou mais relógios |
+| 10–12,5 s | As fitas saem e o painel bordô abre com a oferta | *Um para presentear. Outro para você.* · **5% OFF** · na compra de 2 ou mais relógios |
 | 12,5–15 s | Assinatura com os 4 relógios visíveis | VALMONT · *A simplicidade é a base da elegância.* · *Boas Festas* · **PRESENTEIE AGORA** |
 
 Trilha original de Natal (`src/music_natal.py`): 120 BPM, em Ré maior, com
@@ -98,7 +98,7 @@ dele entra no vídeo nem no repositório.
 | 6–8 s | **Rosé**: de frente na mão, depois de lado | GÊNESE · ROSÉ |
 | 8–10 s | **Black**: na mão, depois macro de estúdio | GÊNESE · BLACK |
 | 10–13 s | Os quatro modelos e uma faixa preta | COLEÇÃO GÊNESE · **R$ 180,00 cada** |
-| 13–16 s | Gold e Black lado a lado | LEVE 2 OU MAIS · **GANHE 10% OFF** |
+| 13–16 s | Gold e Black lado a lado | LEVE 2 OU MAIS · **GANHE 5% OFF** |
 | 16–18 s | Os quatro modelos e a assinatura | VALMONT · *A simplicidade é a base da elegância.* · **COMPRE AGORA** |
 
 As etiquetas dos modelos ficam numa faixa fixa no topo (y 290–362). Cada trecho de
@@ -134,7 +134,7 @@ do dia no topo com um ponto dourado que caminha do amanhecer ao anoitecer.
 | 8–10 s | Noite · **Black** | só a poça de luz de um abajur | NOITE · *Black* |
 | 10–12 s | Os quatro | dia claro e difuso | *Um para cada momento.* |
 | 12–14 s | Os quatro | dia claro | COLEÇÃO GÊNESE · **R$ 180,00** *cada* |
-| 14–16 s | Silver e Rosé | faixa de sol dourado | *Leve 2 ou mais* · **10% OFF** |
+| 14–16 s | Silver e Rosé | faixa de sol dourado | *Leve 2 ou mais* · **5% OFF** |
 | 16–18 s | Os quatro | anoitece, com uma luz sobre cada relógio | VALMONT · *A simplicidade é a base da elegância.* · COMPRE AGORA |
 
 **Fidelidade:** a luz muda só o **brilho** do relógio, de forma neutra e nunca acima do
