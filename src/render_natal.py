@@ -466,23 +466,20 @@ def grid_scene(t):
         put(img, rs, left, 1022, pa, align="left")
         put(img, val, left + (wr[2] - wr[0]) + 18, 1022, pa, align="left")
 
-    # Oferta (10–12,5 s)
+    # Presente (10–12,5 s)
     fo = 1 - e_sine(seg(t, 12.25, 12.42))
     o1 = e_out_cubic(seg(t, 10.22, 10.58)) * fo
     o2 = e_out_cubic(seg(t, 10.40, 10.76)) * fo
     o3 = seg(t, 10.62, 10.98)
     o4 = e_out_cubic(seg(t, 10.80, 11.16)) * fo
     if o1 > 0:
-        put(img, text_layer("Um para presentear.", "serif_it", 74, IVORY), 540, 742 + 14 * (1 - o1), o1)
-        put(img, gold(text_layer("Outro para você.", "serif_it", 74, GOLD)), 540, 826 + 14 * (1 - o2), o2)
-        if o3 > 0:
-            put(img, text_layer("5% OFF", "sans_l", 176, IVORY), 540, 1032, e_out_cubic(o3) * fo,
-                scale=lerp(1.06, 1.0, e_out_cubic(o3)))
+        put(img, text_layer("Um para presentear.", "serif_it", 92, IVORY), 540, 850 + 14 * (1 - o1), o1)
+        put(img, gold(text_layer("Outro para você.", "serif_it", 92, GOLD)), 540, 958 + 14 * (1 - o2), o2)
         if o4 > 0:
             d = ImageDraw.Draw(img)
             wl = 90 * o4
-            d.rectangle((540 - wl, 1072, 540 + wl, 1074), fill=GOLD)
-            put(img, text_layer("na compra de 2 ou mais relógios", "sans_r", 44, IVORY), 540, 1146 + 12 * (1 - o4), o4)
+            d.rectangle((540 - wl, 1018, 540 + wl, 1020), fill=GOLD)
+            put(img, text_layer("Silver · Gold · Rosé · Black", "sans_r", 44, IVORY), 540, 1096 + 12 * (1 - o4), o4)
 
     if t >= 12.4:
         endcard(img, t)

@@ -3,7 +3,7 @@
 Conceito: um VALMONT para cada momento do dia. A protagonista é a LUZ:
   amanhecer (Silver) · manhã, janela (Silver) · tarde, sol (Gold)
   fim de tarde entre folhas (Rosé) · noite com abajur (Black)
-  depois os quatro, o preço, a oferta e a assinatura ao anoitecer.
+  depois os quatro, o preço, o presente e a assinatura ao anoitecer.
 
 Fidelidade: os relógios são os pixels das fotos originais (flatlay.place).
 A iluminação é aplicada como variação de BRILHO neutra no produto (nunca
@@ -307,16 +307,15 @@ def overlays(img, t):
     if scene == "duo":
         out = 1 - e_sine(seg(t, 15.84, 15.98))
         a1 = e_out_cubic(seg(t, 14.15, 14.5)) * out
-        put(img, text_layer("Leve 2 ou mais", "serif_it", 70, INK), 540, 1085 + 10 * (1 - a1), a1)
+        put(img, text_layer("Para você", "serif_it", 84, INK), 540, 1100 + 10 * (1 - a1), a1)
         a2 = seg(t, 14.35, 14.7)
         if a2 > 0:
             g = e_out_cubic(a2) * out
-            pc = text_layer("5% OFF", "serif", 170, INK)
-            put(img, pc, 540, 1232, g, scale=lerp(1.18, 1.0, e_out_cubic(a2)))
+            put(img, text_layer("e para quem você ama.", "serif_it", 84, INK), 540, 1196 + 10 * (1 - g), g)
             ul = e_out_cubic(seg(t, 14.6, 14.95)) * out
             if ul > 0:
                 d = ImageDraw.Draw(img)
-                d.rectangle((540 - 150 * ul, 1252, 540 + 150 * ul, 1255), fill=GOLD)
+                d.rectangle((540 - 110 * ul, 1236, 540 + 110 * ul, 1239), fill=GOLD)
     if scene == "final":
         la = e_out_cubic(seg(t, 16.3, 16.75))
         if la > 0:

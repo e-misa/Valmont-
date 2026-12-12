@@ -481,16 +481,16 @@ def grid_scene(t):
         put(fr, rs, left, base, pa, align="left")
         put(fr, val, left + w_rs + gap, base, pa, align="left")
 
-    # ---- Oferta (10,0–12,0 s)
+    # ---- Cores e tamanho (10,0–12,0 s)
     oa_in = seg(t, 10.04, 10.42)
     oa = e_out_cubic(oa_in) * (1 - e_sine(seg(t, 11.80, 11.96)))
     if oa > 0:
         sc = lerp(1.06, 1.0, e_out_cubic(oa_in))
-        put(fr, gold(text_layer("CONDIÇÃO ESPECIAL", "sans_m", 24, GOLD, 9.0)), 540, 807, oa)
-        big = text_layer("5% OFF", "sans_l", 176, WHITE)
+        put(fr, gold(text_layer("CAIXA DE 36 MM", "sans_m", 24, GOLD, 9.0)), 540, 807, oa)
+        big = text_layer("4 cores", "sans_l", 176, WHITE)
         put(fr, big, 540, 1003, oa, scale=sc)
         a2 = e_out_cubic(seg(t, 10.18, 10.56)) * (1 - e_sine(seg(t, 11.80, 11.96)))
-        line = text_layer("na compra de 2 ou mais relógios", "sans_r", 44, WHITE)
+        line = text_layer("Silver · Gold · Rosé · Black", "sans_r", 44, WHITE)
         put(fr, line, 540, 1115 + 14 * (1 - a2), a2)
         # fio dourado
         if a2 > 0:

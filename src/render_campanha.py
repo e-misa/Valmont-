@@ -5,7 +5,7 @@ Fontes de imagem (somente produtos VALMONT reais):
     mão segurando cada modelo, vista lateral, fecho e mesa. Usada 1:1 no
     tempo, apenas recortada/ampliada (movimento de câmera). Nada é redesenhado.
   * Fotos de estúdio (assets/fotos): closes macro e composições de preço,
-    oferta e final, sobre superfície de pedra clara (ver src/flatlay.py).
+    escolha de cor e final, sobre superfície de pedra clara (ver src/flatlay.py).
 
 Uso:
   python3 src/render_campanha.py                 # vídeo completo
@@ -283,34 +283,21 @@ def overlays(img, t):
         put(img, val, left + ws[0] + gap1, base_y, tb, align="left")
         put(img, cada, left + ws[0] + gap1 + ws[1] + gap2, base_y, tb, align="left")
 
-    # Cena 5: oferta (13–16 s)
+    # Cena 5: escolha de cor (13–16 s)
     if 13.0 <= t < 16.0:
         out = e_sine(seg(t, 15.88, 16.0))
         ba = e_out_cubic(seg(t, 13.0, 13.25)) * (1 - out)
         black_box(img, 120, 1100, 960, 1346, 0.93 * ba, r=12)
         a1 = e_out_cubic(seg(t, 13.12, 13.42)) * (1 - out)
-        put(img, text_layer("LEVE 2 OU MAIS", "sans_m", 40, WHITE, 8.0), 540, 1166 + 8 * (1 - a1), a1)
+        put(img, text_layer("ESCOLHA O SEU", "sans_m", 40, WHITE, 8.0), 540, 1166 + 8 * (1 - a1), a1)
         a2 = seg(t, 13.30, 13.62)
         ap = e_out_cubic(a2) * (1 - out)
         if ap > 0:
-            g1 = text_layer("GANHE ", "sans_sb", 84, WHITE)
-            pc = gold(text_layer("5%", "sans_sb", 84, GOLD))
-            g2 = text_layer(" OFF", "sans_sb", 84, WHITE)
-            bbs = [l[0].getchannel("A").getbbox() for l in (g1, pc, g2)]
-            sp = 22
-            ws = [bbs[0][2] - bbs[0][0], bbs[1][2] - bbs[1][0], bbs[2][2] - bbs[2][0]]
-            left = 540 - (ws[0] + sp + ws[1] + sp + ws[2]) / 2
-            y = 1296
-            put(img, g1, left, y, ap, align="left")
-            pcx = left + ws[0] + sp + ws[1] / 2
-            pop = lerp(1.35, 1.0, e_out_cubic(a2))
-            put(img, pc, pcx, y, ap, scale=pop)
-            put(img, g2, left + ws[0] + sp + ws[1] + sp, y, ap, align="left")
+            put(img, text_layer("Silver · Gold · Rosé · Black", "sans_sb", 52, WHITE), 540, 1282 + 10 * (1 - ap), ap)
             ul = e_out_cubic(seg(t, 13.55, 13.85)) * (1 - out)
             if ul > 0:
                 d = ImageDraw.Draw(img)
-                half = ws[1] / 2 * ul
-                d.rectangle((pcx - half, y + 16, pcx + half, y + 20), fill=GOLD)
+                d.rectangle((540 - 80 * ul, 1206, 540 + 80 * ul, 1209), fill=GOLD)
 
     # Cena 6: assinatura (16–18 s)
     if t >= 16.0:
