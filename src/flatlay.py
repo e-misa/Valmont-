@@ -183,7 +183,13 @@ def watch_layers(name, scale, angle):
     return img, msk, disk, (ccx, ccy), ph.bg
 
 
-def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0):
+def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0, light=None, shadow_len=1.0,
+          return_mask=False):
+    """light = direção para onde a sombra cai (vetor), shadow_len = comprimento
+    relativo (sol baixo = sombra longa). return_mask devolve também a máscara
+    do produto (0..1), usada para iluminar o produto sem mudar sua cor."""
+    L = np.asarray(LIGHT if light is None else light, np.float32)
+    L = L / (np.linalg.norm(L) + 1e-6)
     H, W = canvas.shape[:2]
     ph = base.PHOTOS[name]
     scale = case_diam / (2 * ph.R)
@@ -200,8 +206,9 @@ def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0):
     k = case_diam / 304.0  # sombras proporcionais ao tamanho
 
     def shadow(mask_img, blur, dist, a):
-        sm = mask_img.filter(ImageFilter.GaussianBlur(blur * k))
-        sm = sm.transform(sm.size, Image.AFFINE, (1, 0, -LIGHT[0] * dist * k, 0, 1, -LIGHT[1] * dist * k))
+        sm = mask_img.filter(ImageFilter.GaussianBlur(blur * k * (0.75 + 0.25 * shadow_len)))
+        dd = dist * k * shadow_len
+        sm = sm.transform(sm.size, Image.AFFINE, (1, 0, -L[0] * dd, 0, 1, -L[1] * dd))
         return np.asarray(sm).astype(np.float32) / 255 * a * shadow_k
 
     s = np.maximum(shadow(full_m, 2.5, 2, 0.30), shadow(full_m, 9, 7, 0.22))
@@ -232,4 +239,7 @@ def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0):
     outside = np.minimum(t / B, 1.0) * canvas
     i3, b3 = inner[..., None], band[..., None]
     rest = np.clip(1 - i3 - b3, 0, 1)
-    return i3 * t + b3 * edge_px + rest * outside
+    out = i3 * t + b3 * edge_px + rest * outside
+    if return_mask:
+        return out, np.clip(i3[..., 0] + b3[..., 0] * a3[..., 0], 0, 1)
+    return out

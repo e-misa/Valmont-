@@ -6,6 +6,7 @@
 | Natal: "Presenteie com elegância" | `output/valmont-natal-presente-1080x1920.mp4` | `output/capa-natal-1080x1920.jpg` |
 | Campanha de vendas, 18 s (filmagem real) | `output/valmont-campanha-18s-1080x1920.mp4` | `output/capa-campanha-1080x1920.jpg` |
 | Campanha de vendas, 18 s, **versão 2** (linho bege) | `output/valmont-campanha-18s-v2-1080x1920.mp4` | `output/capa-campanha-v2-1080x1920.jpg` |
+| "Do amanhecer ao anoitecer", 18 s | `output/valmont-momentos-18s-1080x1920.mp4` | `output/capa-momentos-1080x1920.jpg` |
 
 **Foto para post (feed 4:5):** `output/post-natal-flatlay-1080x1350.jpg`. É um flat lay
 (vista de cima) dos quatro modelos sobre uma fita de veludo bordô. Os relógios são os
@@ -118,6 +119,32 @@ Mesma filmagem real, roteiro e textos. Muda o seguinte:
 
 Para gerar: `python3 src/render_campanha.py --versao 2` (ou `./build.sh campanha`, que gera as duas).
 
+## Vídeo 4: "Do amanhecer ao anoitecer" (18 s)
+
+Conceito: um VALMONT para cada momento do dia. Aqui a protagonista é a **luz natural**.
+São planos longos e lentos, com um "piscar" de luz entre um momento e outro, e uma linha
+do dia no topo com um ponto dourado que caminha do amanhecer ao anoitecer.
+
+| Tempo | Momento | Luz | Texto |
+|---|---|---|---|
+| 0–2 s | Amanhecer · Silver (macro) | penumbra azulada, e então um feixe de sol entra | *Do amanhecer ao anoitecer.* |
+| 2–4 s | Manhã · **Silver** | luz fria de janela, com a sombra dos caixilhos | MANHÃ · *Silver* |
+| 4–6 s | Tarde · **Gold** | sol quente, com a borda da luz direta na mesa | TARDE · *Gold* |
+| 6–8 s | Fim de tarde · **Rosé** | feixe dourado e baixo, sombras longas | FIM DE TARDE · *Rosé* |
+| 8–10 s | Noite · **Black** | só a poça de luz de um abajur | NOITE · *Black* |
+| 10–12 s | Os quatro | dia claro e difuso | *Um para cada momento.* |
+| 12–14 s | Os quatro | dia claro | COLEÇÃO GÊNESE · **R$ 180,00** *cada* |
+| 14–16 s | Silver e Rosé | faixa de sol dourado | *Leve 2 ou mais* · **10% OFF** |
+| 16–18 s | Os quatro | anoitece, com uma luz sobre cada relógio | VALMONT · *A simplicidade é a base da elegância.* · COMPRE AGORA |
+
+**Fidelidade:** a luz muda só o **brilho** do relógio, de forma neutra e nunca acima do
+original. Matiz, logotipo, ponteiros, marcadores e forma não mudam. A cor da luz (fria,
+quente, dourada) tinge apenas o linho. Cada cena tem a sombra projetada na direção do
+seu sol (`flatlay.place(light=..., shadow_len=...)`). A trilha (`src/music_momentos.py`)
+é original, com piano em Lá maior e um acorde menor na "noite".
+
+Para gerar: `python3 src/music_momentos.py && python3 src/render_momentos.py`.
+
 ## Trilha sonora
 
 A trilha do vídeo 1 (`src/music.py`) foi **composta e sintetizada neste projeto**, nota por nota,
@@ -155,6 +182,9 @@ src/post_natal.py      foto flat lay de Natal para o feed
 src/flatlay.py         composição de estúdio (relógio real sobre pedra, sombras, bordas)
 src/music_campanha.py  trilha original da campanha de 18 s
 src/render_campanha.py vídeo 3 (campanha de vendas)
+src/music_momentos.py  trilha original de piano do vídeo 4
+src/render_momentos.py vídeo 4 ("Do amanhecer ao anoitecer")
+src/fal_client.py      cliente do fal.ai (para gerar takes por IA quando houver saldo)
 assets/videos/         filmagem real dos quatro modelos enviada pela marca
 output/         vídeo final e capa
 ```
