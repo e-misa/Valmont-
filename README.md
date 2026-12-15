@@ -37,6 +37,12 @@ das fotos originais de estúdio (`assets/fotos/`), só com movimento de câmera
 - o logotipo do cartão final foi extraído da tampa da caixa real
   (`assets/fotos/embalagem-colecao.jpg`, ver `src/logo.py`), sem redesenho.
 
+**Foto de produto (feed 4:5):** `output/post-gold-1080x1350.jpg`. O Gold aparece deitado
+sobre linho bege, com luz dourada de fim de tarde entrando pela janela, sombra longa e suave
+e desfoque leve nas bordas. A borda da caixa segue a elipse medida na própria foto
+(`flatlay.place(geo_edge=True)`), o que deixa o contorno liso sem redesenhar o produto.
+Para gerar outro modelo: `python3 src/post_foto.py --modelo silver|rose|black`.
+
 ## Vídeo 1: Coleção Gênese
 
 ### Roteiro (sincronizado com a trilha, 120 BPM)
@@ -179,6 +185,7 @@ src/render.py          vídeo 1 (Coleção Gênese)
 src/music_natal.py     trilha original de Natal
 src/render_natal.py    vídeo 2 (Natal)
 src/post_natal.py      foto flat lay de Natal para o feed
+src/post_foto.py       foto de produto de um relógio (luz dourada de janela)
 src/flatlay.py         composição de estúdio (relógio real sobre pedra, sombras, bordas)
 src/music_campanha.py  trilha original da campanha de 18 s
 src/render_campanha.py vídeo 3 (campanha de vendas)

@@ -157,6 +157,54 @@ def post_mask(name):
     return _MASKS[name]
 
 
+_ELLIPSES = {}
+
+
+def case_ellipse(name):
+    """Ajusta uma elipse ao contorno da caixa (amostragem subpixel da máscara,
+    longe das alças e da coroa). Retorna (coef. da cônica, centro), em px da foto."""
+    if name in _ELLIPSES:
+        return _ELLIPSES[name]
+    ph = base.PHOTOS[name]
+    P = base.PAD
+    m = np.asarray(rn.SIL[name]).astype(np.float32) / 255
+    cx, cy = ph.C[0] + P, ph.C[1] + P
+    pts = []
+    for a in np.arange(0, 360, 0.5):
+        if _in_sector(a):
+            continue
+        th = math.radians(a)
+        rs = np.arange(ph.R * 0.85, ph.R * 1.15, 0.25)
+        xs, ys = cx + rs * math.cos(th), cy + rs * math.sin(th)
+        x0, y0 = np.floor(xs).astype(int), np.floor(ys).astype(int)
+        fx, fy = xs - x0, ys - y0
+        v = (m[y0, x0] * (1 - fx) * (1 - fy) + m[y0, x0 + 1] * fx * (1 - fy)
+             + m[y0 + 1, x0] * (1 - fx) * fy + m[y0 + 1, x0 + 1] * fx * fy)
+        idx = np.where(v > 0.5)[0]
+        if len(idx) == 0 or idx.max() + 1 >= len(rs):
+            continue
+        i = idx.max()
+        r = rs[i] + (v[i] - 0.5) / (v[i] - v[i + 1] + 1e-6) * (rs[i + 1] - rs[i])
+        pts.append((cx + r * math.cos(th) - P, cy + r * math.sin(th) - P))
+    pts = np.array(pts)
+    x, y = pts[:, 0], pts[:, 1]
+    D = np.c_[x * x, x * y, y * y, x, y, np.ones_like(x)]
+    coef = np.linalg.svd(D)[2][-1]
+    A, B, C, Dd, E, F = coef
+    ctr = np.linalg.solve(np.array([[2 * A, B], [B, 2 * C]]), [-Dd, -E])
+    if A * ctr[0] ** 2 + B * ctr[0] * ctr[1] + C * ctr[1] ** 2 + Dd * ctr[0] + E * ctr[1] + F > 0:
+        coef = -coef  # negativo por dentro
+    _ELLIPSES[name] = (coef, ctr)
+    return _ELLIPSES[name]
+
+
+def _in_sector(a):
+    """Ângulos (graus, y para baixo) ocupados pelas alças e pela coroa."""
+    a = a % 360
+    return (abs(((a - 90 + 180) % 360) - 180) < 40 or abs(((a - 270 + 180) % 360) - 180) < 40
+            or abs(((a + 180) % 360) - 180) < 14)
+
+
 def watch_layers(name, scale, angle):
     ph = base.PHOTOS[name]
     P = base.PAD
@@ -183,8 +231,43 @@ def watch_layers(name, scale, angle):
     return img, msk, disk, (ccx, ccy), ph.bg
 
 
+def _geo_case_alpha(name, scale, angle, x0, y0, rot_size, H, W):
+    """Alfa geométrico da borda da caixa (elipse medida), num anel de poucos px
+    em volta da caixa, fora das alças e da coroa."""
+    coef, ctr = case_ellipse(name)
+    A, B, C, Dd, E, F = coef
+    ph = base.PHOTOS[name]
+    th = math.radians(angle)
+    s = scale
+    nw = int((ph.im.width - 2 * base.PAD + 120) * s)
+    nh = int((ph.im.height - 2 * base.PAD + 120) * s)
+    Wr, Hr = rot_size
+    # centro da caixa no quadro -> caixa delimitadora de trabalho
+    ex, ey = (ctr[0] + 60) * s - nw / 2, (ctr[1] + 60) * s - nh / 2
+    ox = ex * math.cos(th) + ey * math.sin(th) + Wr / 2 + x0
+    oy = -ex * math.sin(th) + ey * math.cos(th) + Hr / 2 + y0
+    rad = ph.R * 1.25 * s
+    bx0, bx1 = int(max(0, ox - rad)), int(min(W, ox + rad))
+    by0, by1 = int(max(0, oy - rad)), int(min(H, oy + rad))
+    vv, uu = np.mgrid[by0:by1, bx0:bx1].astype(np.float64)
+    rx, ry = uu - x0 - Wr / 2, vv - y0 - Hr / 2
+    dx = rx * math.cos(th) - ry * math.sin(th)
+    dy = rx * math.sin(th) + ry * math.cos(th)
+    X = (dx + nw / 2) / s - 60
+    Y = (dy + nh / 2) / s - 60
+    val = A * X * X + B * X * Y + C * Y * Y + Dd * X + E * Y + F
+    gx, gy = 2 * A * X + B * Y + Dd, B * X + 2 * C * Y + E
+    sd = val / np.sqrt(gx * gx + gy * gy) * s + 0.6  # distância assinada em px do quadro (recuo de 0,6 px)
+    ang = np.degrees(np.arctan2(Y - ctr[1], X - ctr[0])) % 360
+    sector = np.vectorize(_in_sector)(np.round(ang, 1))
+    ring = (np.abs(sd) < 5) & ~sector
+    if not ring.any():
+        return None
+    return by0, by1, bx0, bx1, ring, np.clip(0.5 - sd, 0, 1), sd
+
+
 def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0, light=None, shadow_len=1.0,
-          return_mask=False):
+          return_mask=False, geo_edge=False):
     """light = direção para onde a sombra cai (vetor), shadow_len = comprimento
     relativo (sol baixo = sombra longa). return_mask devolve também a máscara
     do produto (0..1), usada para iluminar o produto sem mudar sua cor."""
@@ -203,6 +286,13 @@ def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0, light=None, 
     full_i = Image.new("RGB", (W, H), bg)
     full_i.paste(img, (x0, y0))
     m = np.asarray(full_m).astype(np.float32) / 255
+    geo = _geo_case_alpha(name, scale, angle, x0, y0, img.size, H, W) if geo_edge else None
+    shadow_src = full_m
+    if geo is not None:  # a borda lisa da caixa também define sombra e máscara
+        by0, by1, bx0, bx1, ring, ag, sd = geo
+        m = m.copy()
+        m[by0:by1, bx0:bx1] = np.where(ring, ag, m[by0:by1, bx0:bx1])
+        shadow_src = Image.fromarray((m * 255 + 0.5).astype(np.uint8))
     k = case_diam / 304.0  # sombras proporcionais ao tamanho
 
     def shadow(mask_img, blur, dist, a):
@@ -211,7 +301,7 @@ def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0, light=None, 
         sm = sm.transform(sm.size, Image.AFFINE, (1, 0, -L[0] * dd, 0, 1, -L[1] * dd))
         return np.asarray(sm).astype(np.float32) / 255 * a * shadow_k
 
-    s = np.maximum(shadow(full_m, 2.5, 2, 0.30), shadow(full_m, 9, 7, 0.22))
+    s = np.maximum(shadow(shadow_src, 2.5, 2, 0.30), shadow(shadow_src, 9, 7, 0.22))
     s = np.maximum(s, shadow(full_d, 15, 13, 0.40))
     canvas = canvas * (1 - s * (1 - m))[..., None]
     t = np.asarray(full_i).astype(np.float32)
@@ -240,6 +330,15 @@ def place(canvas, name, center, case_diam, angle=0.0, shadow_k=1.0, light=None, 
     i3, b3 = inner[..., None], band[..., None]
     rest = np.clip(1 - i3 - b3, 0, 1)
     out = i3 * t + b3 * edge_px + rest * outside
+    if geo is not None:
+        ag3 = ag[..., None]
+        prod = np.where((sd < -1.2)[..., None], t[by0:by1, bx0:bx1], F_est[by0:by1, bx0:bx1])
+        new = ag3 * prod + (1 - ag3) * canvas[by0:by1, bx0:bx1]
+        out = out.copy()
+        out[by0:by1, bx0:bx1] = np.where(ring[..., None], new, out[by0:by1, bx0:bx1])
     if return_mask:
-        return out, np.clip(i3[..., 0] + b3[..., 0] * a3[..., 0], 0, 1)
+        mk = np.clip(i3[..., 0] + b3[..., 0] * a3[..., 0], 0, 1)
+        if geo is not None:  # a máscara segue o contorno novo da caixa
+            mk[by0:by1, bx0:bx1] = np.where(ring, ag, mk[by0:by1, bx0:bx1])
+        return out, mk
     return out
